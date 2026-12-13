@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RealisVid AI Studio Pro — Sutradara Video Realistis Pribadi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070b14;
+      color: #f1f5f9;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .style-btn.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 border border-blue-500/60 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium transition-all">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+    <span id="toastMsg">Notifikasi</span>
+  </div>
+
+  <!-- HEADER -->
+  <header class="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <i class="fa-solid fa-film text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">RealisVid <span class="text-blue-400">Studio Pro</span></h1>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">Personal Edition</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Sutradara Video Hiper-Realistis Manusia & Hewan (100% Lokal & Gratis)</p>
+        </div>
+      </div>
+
+      <!-- API Key Input Bar -->
+      <div class="flex items-center gap-2 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 w-full md:w-auto">
+        <i class="fa-solid fa-key text-amber-400 text-xs"></i>
+        <input 
+          type="password" 
+          id="apiKeyInput" 
+          placeholder="Tempel Gemini API Key Gratis (AIzaSy...)" 
+          class="bg-transparent text-xs text-slate-200 focus:outline-none w-full md:w-60"
+        />
+        <button onclick="toggleApiVisibility()" class="text-slate-400 hover:text-white text-xs px-1" title="Lihat/Sembunyikan">
+          <i id="eyeIcon" class="fa-solid fa-eye"></i>
+        </button>
+        <button onclick="saveApiKey()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-2.5 py-1 rounded-lg transition">
+          Simpan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- KOLOM KIRI: KONTROL SUTRADARA (7 Kolom) -->
+    <div class="lg:col-span-7 space-y-4">
+
+      <!-- 1. MODE INPUT & PROFIL SUBJEK TETAP -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">1. Sumber Input & Konsistensi Subjek</label>
+          <button type="button" onclick="toggleSubjectLock()" class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1">
+            <i class="fa-solid fa-user-lock"></i> <span id="subjectLockBtnText">+ Profil Subjek Tetap</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="tabText" onclick="switchMode('text')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm bg-blue-600 text-white border border-blue-400 transition">
+            <i class="fa-solid fa-align-left"></i> Text-to-Video
+          </button>
+          <button id="tabImage" onclick="switchMode('image')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm bg-slate-800/80 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">
+            <i class="fa-solid fa-image"></i> Image-to-Video (Foto)
+          </button>
+        </div>
+
+        <!-- Panel Profil Subjek Tetap (Subject Lock) -->
+        <div id="subjectLockPanel" class="hidden bg-amber-950/20 border border-amber-500/30 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-300"><i class="fa-solid fa-id-card-clip mr-1"></i> Profil Karakter / Hewan Tetap (Subject Lock)</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-300">
+              <input type="checkbox" id="useSubjectLockCheckbox" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0" />
+              <span>Aktifkan</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-400">Tulis ciri fisik permanen agar wajah/bulu selalu konsisten di setiap video tanpa perlu mengetik ulang:</p>
+          <input 
+            type="text" 
+            id="subjectLockInput" 
+            onchange="saveSubjectLock()"
+            placeholder="Contoh: Kucing kampung oranye belang putih di dada, memakai kalung kain biru, mata kuning cerah..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+          />
+        </div>
+
+        <!-- Area Upload Gambar (Muncul saat mode Image-to-Video aktif) -->
+        <div id="imageUploadSection" class="hidden pt-2 border-t border-slate-800">
+          <label class="block text-xs text-slate-300 mb-2">Unggah Foto Referensi Manusia / Hewan:</label>
+          <div class="relative border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-3 text-center transition cursor-pointer bg-slate-950/60" onclick="document.getElementById('imageFileInput').click()">
+            <input type="file" id="imageFileInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            <div id="uploadPlaceholder" class="py-2">
+              <i class="fa-solid fa-cloud-arrow-up text-xl text-blue-400 mb-1"></i>
+              <p class="text-xs text-slate-300 font-medium">Klik untuk pilih foto (JPG, PNG, WEBP)</p>
+            </div>
+            <div id="imagePreviewContainer" class="hidden flex flex-col items-center">
+              <img id="imagePreview" src="" alt="Preview" class="max-h-40 rounded-lg shadow-md object-contain mb-1.5" />
+              <span id="imageFileName" class="text-[11px] text-blue-300"></span>
+              <button type="button" onclick="removeImage(event)" class="mt-1 text-[11px] text-rose-400 hover:text-rose-300 underline">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PILIH GAYA VISUAL REALISTIS -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">2. Gaya Rekaman Realistis (Multi-Style)</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="styleContainer">
+          <button type="button" onclick="selectStyle(this, 'Sinematik Film (ARRI Alexa 35mm, pencahayaan dramatis, bokeh alami)')" class="style-btn active text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 transition">
+            <div class="text-xs sm:text-sm font-semibold"><i class="fa-solid fa-clapperboard mr-1.5 text-blue-300"></i>Sinematik Film</div>
+            <div class="text-[10px] text-slate-300/80 mt-0.5">Lensa 35mm, bokeh film</div>
+          </button>
+
+          <button type="button" onclick="selectStyle(this, 'Dokumenter Alam / National Geographic (telephoto lens, cahaya matahari alami, fokus tajam pada tekstur kulit/bulu)')" class="style-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 transition">
+            <div class="text-xs sm:text-sm font-semibold"><i class="fa-solid fa-paw mr-1.5 text-emerald-400"></i>Dokumenter Alam</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Detail bulu/kulit tajam</div>
+          </button>
+
+          <button type="button" onclick="selectStyle(this, 'Rekaman HP / Vlog Realistis (kamera smartphone 24mm, guncangan tangan alami handheld, tanpa pencahayaan studio, raw footage)')" class="style-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 transition">
+            <div class="text-xs sm:text-sm font-semibold"><i class="fa-solid fa-mobile-screen mr-1.5 text-amber-400"></i>Rekaman HP / Vlog</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Sangat natural & mentah</div>
+          </button>
+
+          <button type="button" onclick="selectStyle(this, 'Slow Motion Dramatis (high-speed camera 120fps, detail gerakan lambat super halus, fisika air/bulu/rambut realistis)')" class="style-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 transition">
+            <div class="text-xs sm:text-sm font-semibold"><i class="fa-solid fa-gauge-simple-low mr-1.5 text-purple-400"></i>Slow Motion 120fps</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Gerak lambat super detail</div>
+          </button>
+
+          <button type="button" onclick="selectStyle(this, 'CCTV / GoPro Action Camera (lensa wide-angle, sudut pandang kamera pengawas atau kamera aksi, grain alami)')" class="style-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 transition">
+            <div class="text-xs sm:text-sm font-semibold"><i class="fa-solid fa-video mr-1.5 text-rose-400"></i>CCTV / GoPro</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Kamera aksi & pengawas</div>
+          </button>
+
+          <button type="button" onclick="selectStyle(this, 'Kombinasi Adaptif (AI otomatis menyesuaikan jenis lensa dan pencahayaan terbaik sesuai subjek adegan)')" class="style-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 transition">
+            <div class="text-xs sm:text-sm font-semibold"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-cyan-400"></i>Otomatis AI</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Dipilihkan sutradara AI</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. DESKRIPSI ADEGAN & KAMUS CEPAT -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">3. Ide Adegan / Gerakan (Bahasa Indonesia)</label>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="fillExamplePrompt()" class="text-xs text-blue-400 hover:text-blue-300 underline">
+              Contoh Ide
+            </button>
+            <button type="button" onclick="document.getElementById('userIdeaInput').value=''" class="text-xs text-slate-500 hover:text-slate-300">
+              Bersihkan
+            </button>
+          </div>
+        </div>
+
+        <textarea 
+          id="userIdeaInput" 
+          rows="3" 
+          placeholder="Tulis ide singkat saja, misal: Seekor kucing oranye bangun tidur di teras rumah lalu menguap di bawah sinar matahari pagi..."
+          class="w-full bg-slate-950/90 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+        ></textarea>
+
+        <!-- Kamus Kata Kunci Cepat (Quick Tags) -->
+        <div>
+          <span class="block text-[11px] text-slate-400 mb-1.5">Tambah Detail Cepat (Klik untuk menyisipkan):</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="appendQuickTag('cahaya matahari pagi golden hour')" class="text-[11px] bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">+ Golden Hour</button>
+            <button type="button" onclick="appendQuickTag('hujan rintik membasahi permukaan')" class="text-[11px] bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">+ Hujan Rintik</button>
+            <button type="button" onclick="appendQuickTag('hembusan angin lembut menggerakkan rambut dan bulu')" class="text-[11px] bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">+ Angin Lembut</button>
+            <button type="button" onclick="appendQuickTag('ekspresi wajah natural dan kedipan mata halus')" class="text-[11px] bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">+ Ekspresi Natural</button>
+            <button type="button" onclick="appendQuickTag('suasana malam dengan cahaya lampu jalan hangat')" class="text-[11px] bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">+ Malam Hangat</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Rasio Aspek</label>
+            <select id="aspectRatioSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+              <option value="16:9 (Landscape / YouTube)">16:9 (Landscape / Layar Lebar)</option>
+              <option value="9:16 (Vertical / TikTok / Reels / Shorts)">9:16 (Vertical / HP / Reels)</option>
+              <option value="1:1 (Square / Instagram)">1:1 (Persegi / Instagram)</option>
+              <option value="2.39:1 (Anamorphic Cinema)">2.39:1 (Layar Bioskop)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Pergerakan Kamera</label>
+            <select id="cameraMoveSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+              <option value="Otomatis mengikuti subjek (Natural Tracking)">Otomatis Mengikuti Subjek</option>
+              <option value="Kamera diam stabil di tripod (Static Shot)">Diam Stabil (Static Shot)</option>
+              <option value="Mendekat perlahan ke wajah/subjek (Slow Push-In)">Mendekat Perlahan (Slow Zoom In)</option>
+              <option value="Genggam tangan alami (Handheld Micro-Movement)">Genggam Tangan (Handheld)</option>
+              <option value="Bergerak menyamping (Smooth Panning)">Bergeser Menyamping (Panning)</option>
+            </select>
+          </div>
+        </div>
+
+        <button 
+          id="generateBtn" 
+          onclick="generateMasterPrompt('new')" 
+          class="w-full py-3.5 px-5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Racik Master Prompt Video Realistis</span>
+        </button>
+      </div>
+
+      <!-- 4. RIWAYAT EKSPERIMEN LOKAL -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <i class="fa-solid fa-clock-rotate-left mr-1"></i> Riwayat Prompt Tersimpan (<span id="historyCount">0</span>)
+          </h3>
+          <div class="flex items-center gap-2">
+            <button onclick="exportHistoryTxt()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition">
+              <i class="fa-solid fa-download mr-1"></i> Backup .TXT
+            </button>
+            <button onclick="clearHistory()" class="text-[11px] text-rose-400 hover:text-rose-300 px-2 py-1">
+              Hapus Semua
+            </button>
+          </div>
+        </div>
+        <div id="historyList" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+          <p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat prompt. Hasil racikan Anda akan otomatis tersimpan di sini.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- KOLOM KANAN: HASIL MASTER PROMPT, REVISI & RENDER BRIDGE (5 Kolom) -->
+    <div class="lg:col-span-5 space-y-4">
+
+      <!-- OUTPUT MASTER PROMPT -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            <i class="fa-solid fa-terminal mr-1"></i> Master Prompt Siap Render
+          </span>
+          <span id="statusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">
+            Menunggu Input
+          </span>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingBox" class="hidden py-12 text-center space-y-3">
+          <i class="fa-solid fa-circle-notch fa-spin text-3xl text-blue-500"></i>
+          <p class="text-xs text-slate-300">Sutradara AI sedang merancang pencahayaan, anatomi, dan lensa...</p>
+        </div>
+
+        <!-- Result Box -->
+        <div id="resultBox" class="space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-medium text-slate-400">MASTER PROMPT (BAHASA INGGRIS):</span>
+              <button onclick="copyText('masterPromptOutput')" class="text-xs bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 px-2.5 py-1 rounded-lg transition">
+                <i class="fa-regular fa-copy mr-1"></i> Salin Prompt
+              </button>
+            </div>
+            <textarea 
+              id="masterPromptOutput" 
+              rows="5" 
+              placeholder="Hasil Master Prompt standar sinematografi akan muncul di sini..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs leading-relaxed text-emerald-300 font-mono focus:outline-none focus:border-blue-500"
+            ></textarea>
+          </div>
+
+          <!-- TOMBOL LANJUT ADEGAN & REVISI CEPAT (1-CLICK TWEAK) -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+            <span class="block text-[11px] font-semibold text-indigo-400">
+              <i class="fa-solid fa-sliders mr-1"></i> Sutradara Lanjutan (Tanpa Ketik Ulang):
+            </span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="generateMasterPrompt('extend')" class="text-[11px] bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 py-1.5 px-2.5 rounded-lg font-medium transition text-left">
+                <i class="fa-solid fa-forward-step mr-1 text-indigo-400"></i> Lanjutkan Adegan Ini
+              </button>
+              <button type="button" onclick="generateMasterPrompt('tweak_slow')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-1.5 px-2.5 rounded-lg transition text-left">
+                <i class="fa-solid fa-clock mr-1 text-amber-400"></i> Perlambat Gerakan
+              </button>
+              <button type="button" onclick="generateMasterPrompt('tweak_light')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-1.5 px-2.5 rounded-lg transition text-left">
+                <i class="fa-solid fa-sun mr-1 text-yellow-400"></i> Buat Lebih Terang
+              </button>
+              <button type="button" onclick="generateMasterPrompt('tweak_raw')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-1.5 px-2.5 rounded-lg transition text-left">
+                <i class="fa-solid fa-camera mr-1 text-emerald-400"></i> Lebih Natural / Mentah
+              </button>
+            </div>
+          </div>
+
+          <!-- AUDIO & SFX SCRIPT -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-medium text-slate-400">AUDIO & EFEK SUARA (SFX / VOICEOVER):</span>
+              <button onclick="copyText('audioPromptOutput')" class="text-[11px] text-slate-400 hover:text-white">
+                <i class="fa-regular fa-copy mr-1"></i> Salin
+              </button>
+            </div>
+            <input 
+              type="text" 
+              id="audioPromptOutput" 
+              readonly 
+              placeholder="Deskripsi efek suara latar alami (untuk Google Veo / Voiceover)..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-[11px] text-amber-200/90 font-mono focus:outline-none"
+            />
+          </div>
+
+          <!-- NEGATIVE PROMPT -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-medium text-slate-400">NEGATIVE PROMPT (ANTI-CGI):</span>
+              <button onclick="copyText('negativePromptOutput')" class="text-[11px] text-slate-400 hover:text-white">
+                <i class="fa-regular fa-copy mr-1"></i> Salin
+              </button>
+            </div>
+            <input 
+              type="text" 
+              id="negativePromptOutput" 
+              readonly 
+              value="cartoon, 3d render, cgi, plastic skin, deformed hands, extra limbs, unnatural movement, blurry, watermark, low resolution"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-400 font-mono focus:outline-none"
+            />
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+            <span class="block text-[11px] font-semibold text-blue-400 mb-1"><i class="fa-solid fa-video mr-1"></i> Catatan Sutradara:</span>
+            <p id="directorNotesOutput" class="text-xs text-slate-300 leading-relaxed">
+              Siap meracik adegan. Masukkan ide di sebelah kiri lalu klik tombol Racik.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-CLICK LAUNCH KE MESIN RENDER VIDEO GRATIS -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+          4. Eksekusi Render Gratis (1-Click Salin & Buka)
+        </h3>
+        <p class="text-[11px] text-slate-400 mb-3">
+          Klik salah satu tombol di bawah: <b>Master Prompt otomatis tersalin</b> dan halaman generator gratis langsung terbuka (tinggal Paste):
+        </p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="launchRenderer('https://labs.google/fx/tools/flow', 'Google Flow')" class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-800/90 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-500 transition text-center">
+            <span class="text-xs font-semibold text-white">Google Flow</span>
+            <span class="text-[10px] text-emerald-400 mt-0.5">Veo 3.1 Gratis</span>
+          </button>
+          <button type="button" onclick="launchRenderer('https://klingai.com/', 'Kling AI')" class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-800/90 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-500 transition text-center">
+            <span class="text-xs font-semibold text-white">Kling AI</span>
+            <span class="text-[10px] text-emerald-400 mt-0.5">Kuota Harian</span>
+          </button>
+          <button type="button" onclick="launchRenderer('https://hailuoai.video/', 'Hailuo AI')" class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-800/90 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-500 transition text-center">
+            <span class="text-xs font-semibold text-white">Hailuo AI</span>
+            <span class="text-[10px] text-emerald-400 mt-0.5">Realisme Tinggi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LOCAL VIDEO PREVIEW PLAYER -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            5. Pemutar Hasil Video Lokal
+          </h3>
+          <label class="text-xs text-blue-400 hover:text-blue-300 cursor-pointer underline">
+            <i class="fa-solid fa-folder-open mr-1"></i> Muat File MP4
+            <input type="file" accept="video/*" class="hidden" onchange="loadLocalVideo(event)" />
+          </label>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+          <video id="localVideoPlayer" controls class="hidden w-full h-full object-contain"></video>
+          <div id="videoEmptyState" class="text-center p-4">
+            <i class="fa-solid fa-play-circle text-2xl text-slate-600 mb-1"></i>
+            <p class="text-xs text-slate-500">Muat file video MP4 hasil render untuk meninjau kualitasnya di sini.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    let currentMode = 'text';
+    let selectedStyle = 'Sinematik Film (ARRI Alexa 35mm, pencahayaan dramatis, bokeh alami)';
+    let uploadedImageBase64 = null;
+    let uploadedImageMime = null;
+    let promptHistory = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('gemini_realisvid_key');
+      if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+
+      const savedSubject = localStorage.getItem('realisvid_subject_lock');
+      if (savedSubject) document.getElementById('subjectLockInput').value = savedSubject;
+
+      const savedHistory = localStorage.getItem('realisvid_history');
+      if (savedHistory) {
+        try {
+          promptHistory = JSON.parse(savedHistory);
+          renderHistory();
+        } catch (e) { promptHistory = []; }
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (key) {
+        localStorage.setItem('gemini_realisvid_key', key);
+        showToast('API Key tersimpan aman di browser lokal!');
+      } else {
+        localStorage.removeItem('gemini_realisvid_key');
+        showToast('API Key dihapus (Mode Simulasi aktif).');
+      }
+    }
+
+    function toggleApiVisibility() {
+      const input = document.getElementById('apiKeyInput');
+      const icon = document.getElementById('eyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    function toggleSubjectLock() {
+      const panel = document.getElementById('subjectLockPanel');
+      panel.classList.toggle('hidden');
+    }
+
+    function saveSubjectLock() {
+      const val = document.getElementById('subjectLockInput').value.trim();
+      localStorage.setItem('realisvid_subject_lock', val);
+      showToast('Profil subjek tetap disimpan!');
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const tabText = document.getElementById('tabText');
+      const tabImage = document.getElementById('tabImage');
+      const imgSection = document.getElementById('imageUploadSection');
+
+      if (mode === 'text') {
+        tabText.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm bg-blue-600 text-white border border-blue-400 transition';
+        tabImage.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm bg-slate-800/80 text-slate-300 border border-slate-700 hover:bg-slate-800 transition';
+        imgSection.classList.add('hidden');
+      } else {
+        tabImage.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm bg-blue-600 text-white border border-blue-400 transition';
+        tabText.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm bg-slate-800/80 text-slate-300 border border-slate-700 hover:bg-slate-800 transition';
+        imgSection.classList.remove('hidden');
+      }
+    }
+
+    function selectStyle(btn, styleDesc) {
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedStyle = styleDesc;
+    }
+
+    function appendQuickTag(tagText) {
+      const box = document.getElementById('userIdeaInput');
+      const current = box.value.trim();
+      box.value = current ? `${current}, ${tagText}` : tagText;
+      box.focus();
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      uploadedImageMime = file.type;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        uploadedImageBase64 = dataUrl.split(',')[1];
+        document.getElementById('imagePreview').src = dataUrl;
+        document.getElementById('imageFileName').textContent = file.name;
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
+        document.getElementById('imagePreviewContainer').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImage(event) {
+      event.stopPropagation();
+      uploadedImageBase64 = null;
+      uploadedImageMime = null;
+      document.getElementById('imageFileInput').value = '';
+      document.getElementById('uploadPlaceholder').classList.remove('hidden');
+      document.getElementById('imagePreviewContainer').classList.add('hidden');
+    }
+
+    function fillExamplePrompt() {
+      const examples = [
+        "Seekor kucing kampung oranye bangun tidur di teras rumah kayu, menggeliat pelan lalu menguap di bawah sinar matahari pagi yang hangat.",
+        "Seorang pria paruh baya sedang menyeduh kopi tubruk di warung pinggir jalan saat hujan rintik sore hari, uap panas mengepul dari gelas.",
+        "Seekor elang jawa bertengger di dahan pohon pinus berkabut, menolehkan kepala dengan tajam lalu mengepakkan sayapnya perlahan.",
+        "Seorang wanita muda tersenyum natural sambil merapikan rambutnya yang tertiup angin pantai saat matahari terbenam."
+      ];
+      document.getElementById('userIdeaInput').value = examples[Math.floor(Math.random() * examples.length)];
+    }
+
+    async function generateMasterPrompt(actionType = 'new') {
+      const idea = document.getElementById('userIdeaInput').value.trim();
+      const previousMaster = document.getElementById('masterPromptOutput').value.trim();
+      const aspectRatio = document.getElementById('aspectRatioSelect').value;
+      const cameraMove = document.getElementById('cameraMoveSelect').value;
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+      const useSubjectLock = document.getElementById('useSubjectLockCheckbox').checked;
+      const subjectLockDesc = document.getElementById('subjectLockInput').value.trim();
+
+      if (actionType !== 'new' && !previousMaster) {
+        showToast('Buat Master Prompt pertama dulu sebelum melanjutkan/merevisi.');
+        return;
+      }
+
+      if (actionType === 'new' && !idea && !uploadedImageBase64) {
+        showToast('Tulis ide adegan atau unggah foto referensi terlebih dahulu.');
+        return;
+      }
+
+      const loadingBox = document.getElementById('loadingBox');
+      const resultBox = document.getElementById('resultBox');
+      const statusBadge = document.getElementById('statusBadge');
+      const btn = document.getElementById('generateBtn');
+
+      loadingBox.classList.remove('hidden');
+      resultBox.classList.add('opacity-40');
+      btn.disabled = true;
+
+      // Tentukan instruksi aksi khusus
+      let actionInstruction = "Buat Master Prompt adegan baru berdasarkan ide pengguna.";
+      if (actionType === 'extend') {
+        actionInstruction = `LANJUTKAN ADEGAN BERIKUTNYA (Scene Sequencer): Baca Master Prompt sebelumnya berikut ini: "${previousMaster}". Pertahankan subjek, pakaian/bulu, pencahayaan, dan lokasi yang sama persis, lalu buat gerakan kelanjutan yang alami untuk 5-8 detik berikutnya.`;
+      } else if (actionType === 'tweak_slow') {
+        actionInstruction = `REVISI PERLAMBAT GERAKAN: Modifikasi Master Prompt ini: "${previousMaster}" agar gerakan subjek dan kamera jauh lebih lambat, lembut, dan tenang tanpa mengubah subjek maupun latar belakang.`;
+      } else if (actionType === 'tweak_light') {
+        actionInstruction = `REVISI PENCAHAYAAN: Modifikasi Master Prompt ini: "${previousMaster}" agar pencahayaan lebih terang, hangat, dan detail wajah/bulu terlihat sangat jelas.`;
+      } else if (actionType === 'tweak_raw') {
+        actionInstruction = `REVISI LEBIH NATURAL/MENTAH: Modifikasi Master Prompt ini: "${previousMaster}" agar terlihat seperti rekaman kamera asli apa adanya (raw unedited footage, natural imperfections, subtle handheld feel).`;
+      }
+
+      const subjectRule = (useSubjectLock && subjectLockDesc)
+        ? `PROFIL SUBJEK TETAP (WAJIB DISERTAKAN SECARA KONSISTEN): ${subjectLockDesc}`
+        : '';
+
+      // Mode Simulasi jika tanpa API Key
+      if (!apiKey) {
+        setTimeout(() => {
+          const baseText = actionType === 'new' ? (idea || 'natural subject movement from image') : previousMaster;
+          const lockText = (useSubjectLock && subjectLockDesc) ? ` Subject details: ${subjectLockDesc}.` : '';
+          const tweakNote = actionType === 'extend' ? 'Continuation of previous action, seamless transition. ' : '';
+          const fallbackPrompt = `${tweakNote}Photorealistic live-action footage, ${baseText}.${lockText} Visual style: ${selectedStyle}. Camera: ${cameraMove}, aspect ratio ${aspectRatio}. Natural skin pores, realistic hair/fur physics, authentic ambient lighting, 4k raw footage.`;
+          const fallbackAudio = `Natural ambient sound matching the environment, subtle footsteps/rustling, realistic foley audio.`;
+
+          document.getElementById('masterPromptOutput').value = fallbackPrompt;
+          document.getElementById('audioPromptOutput').value = fallbackAudio;
+          document.getElementById('directorNotesOutput').textContent = `Mode Simulasi Aktif. Gaya "${selectedStyle.split('(')[0].trim()}" diterapkan. Masukkan Gemini API Key gratis di atas untuk hasil AI penuh.`;
+
+          statusBadge.textContent = 'Mode Simulasi';
+          statusBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-900/60 text-amber-300';
+
+          saveToHistory(idea || actionType, selectedStyle, fallbackPrompt, fallbackAudio);
+          loadingBox.classList.add('hidden');
+          resultBox.classList.remove('opacity-40');
+          btn.disabled = false;
+        }, 600);
+        return;
+      }
+
+      const systemInstruction = `Anda adalah Sutradara Sinematografi dan Ahli Visual Efek (VFX) kelas dunia yang berspesialisasi dalam video AI hiper-realistis (photorealistic) untuk subjek manusia asli dan hewan asli.
+Tugas Anda adalah menyusun "Master Video Prompt" dalam bahasa Inggris agar hasil render di generator video AI (Google Veo, Kling AI, Hailuo AI) terlihat 100% nyata seperti rekaman kamera asli—bukan animasi 3D atau CGI.
+
+INSTRUKSI AKSI: ${actionInstruction}
+${subjectRule}
+GAYA VISUAL: ${selectedStyle}
+RASIO ASPEK: ${aspectRatio}
+GERAKAN KAMERA: ${cameraMove}
+MODE INPUT: ${currentMode === 'image' ? 'Image-to-Video (Pertahankan konsistensi wajah/hewan/latar dari gambar asli dan deskripsikan gerakan lanjutan yang natural)' : 'Text-to-Video'}
+
+ATURAN:
+1. Jelaskan tekstur pori kulit manusia, helai rambut/bulu hewan, pantulan bola mata, pencahayaan alami, dan fisika gerakan nyata.
+2. Dilarang memakai kata "3d render, unreal engine, cartoon, cgi, plastic".
+3. Berikan output HANYA dalam format JSON valid berikut tanpa markdown backticks:
+{
+  "master_prompt": "1 paragraf prompt bahasa Inggris yang padat, sinematik, dan siap tempel",
+  "audio_prompt": "1 kalimat bahasa Inggris deskripsi efek suara latar (SFX) & audio alami yang sinkron dengan adegan",
+  "negative_prompt": "cartoon, 3d render, cgi, plastic skin, deformed hands, extra limbs, unnatural movement, blurry, watermark, low resolution",
+  "director_notes": "Ringkasan 2 kalimat dalam bahasa Indonesia tentang pengaturan kamera, pencahayaan, dan gerakan"
+}`;
+
+      try {
+        const userPromptText = actionType === 'new'
+          ? `Ide adegan pengguna: ${idea || 'Gerakkan subjek pada foto ini secara natural dan realistis.'}`
+          : `Jalankan instruksi aksi lanjutan pada prompt sebelumnya.`;
+
+        const parts = [{ text: userPromptText }];
+        if (currentMode === 'image' && uploadedImageBase64) {
+          parts.push({
+            inline_data: {
+              mime_type: uploadedImageMime,
+              data: uploadedImageBase64
+            }
+          });
+        }
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts: parts }],
+            generationConfig: {
+              temperature: 0.7,
+              response_mime_type: 'application/json'
+            }
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || 'Gagal menghubungi Gemini API');
+
+        const rawText = data.candidates[0].content.parts[0].text;
+        const parsed = JSON.parse(rawText);
+
+        document.getElementById('masterPromptOutput').value = parsed.master_prompt || '';
+        document.getElementById('audioPromptOutput').value = parsed.audio_prompt || '';
+        document.getElementById('negativePromptOutput').value = parsed.negative_prompt || '';
+        document.getElementById('directorNotesOutput').textContent = parsed.director_notes || '';
+
+        statusBadge.textContent = 'AI Aktif (Gemini)';
+        statusBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300';
+
+        saveToHistory(idea || actionType, selectedStyle, parsed.master_prompt, parsed.audio_prompt);
+        showToast('Master Prompt berhasil diracik!');
+
+      } catch (err) {
+        alert('Terjadi kesalahan API: ' + err.message);
+        statusBadge.textContent = 'Error API';
+        statusBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-rose-900/60 text-rose-300';
+      } finally {
+        loadingBox.classList.add('hidden');
+        resultBox.classList.remove('opacity-40');
+        btn.disabled = false;
+      }
+    }
+
+    function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el.value) {
+        showToast('Belum ada teks untuk disalin.');
+        return;
+      }
+      navigator.clipboard.writeText(el.value);
+      showToast('Teks berhasil disalin ke clipboard!');
+    }
+
+    function launchRenderer(url, platformName) {
+      const promptVal = document.getElementById('masterPromptOutput').value.trim();
+      if (promptVal) {
+        navigator.clipboard.writeText(promptVal);
+        showToast(`Prompt disalin! Membuka ${platformName}...`);
+      } else {
+        showToast(`Membuka ${platformName}...`);
+      }
+      setTimeout(() => {
+        window.open(url, '_blank', 'noopener');
+      }, 400);
+    }
+
+    // RIWAYAT OTOMATIS & BACKUP
+    function saveToHistory(title, style, masterPrompt, audioPrompt) {
+      const styleShort = style.split('(')[0].trim();
+      const item = {
+        id: Date.now(),
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        title: title.substring(0, 45) + (title.length > 45 ? '...' : ''),
+        style: styleShort,
+        masterPrompt,
+        audioPrompt
+      };
+      promptHistory.unshift(item);
+      if (promptHistory.length > 20) promptHistory.pop();
+      localStorage.setItem('realisvid_history', JSON.stringify(promptHistory));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      document.getElementById('historyCount').textContent = promptHistory.length;
+
+      if (promptHistory.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat prompt. Hasil racikan Anda akan otomatis tersimpan di sini.</p>`;
+        return;
+      }
+
+      list.innerHTML = promptHistory.map(item => `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-slate-700 transition">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800/50">${item.style}</span>
+              <span class="text-[10px] text-slate-500">${item.time}</span>
+            </div>
+            <p class="text-xs text-slate-300 truncate mt-1">${item.masterPrompt}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="loadHistoryItem(${item.id})" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-lg" title="Muat kembali ke editor">
+              Muat
+            </button>
+            <button onclick="copyHistoryItem(${item.id})" class="text-[11px] bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 px-2 py-1 rounded-lg" title="Salin Prompt">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadHistoryItem(id) {
+      const item = promptHistory.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('masterPromptOutput').value = item.masterPrompt;
+      document.getElementById('audioPromptOutput').value = item.audioPrompt || '';
+      showToast('Prompt dari riwayat dimuat ke editor!');
+    }
+
+    function copyHistoryItem(id) {
+      const item = promptHistory.find(i => i.id === id);
+      if (!item) return;
+      navigator.clipboard.writeText(item.masterPrompt);
+      showToast('Prompt riwayat disalin!');
+    }
+
+    function clearHistory() {
+      if (!confirm('Hapus semua riwayat prompt lokal?')) return;
+      promptHistory = [];
+      localStorage.removeItem('realisvid_history');
+      renderHistory();
+      showToast('Riwayat dibersihkan.');
+    }
+
+    function exportHistoryTxt() {
+      if (promptHistory.length === 0) {
+        showToast('Belum ada riwayat untuk diunduh.');
+        return;
+      }
+      const content = promptHistory.map((item, idx) =>
+        `=== #${idx + 1} [${item.time}] (${item.style}) ===\nIde: ${item.title}\nMaster Prompt:\n${item.masterPrompt}\nAudio/SFX:\n${item.audioPrompt || '-'}\n`
+      ).join('\n----------------------------------------\n\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Koleksi-Prompt-RealisVid-${new Date().toISOString().slice(0, 10)}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File backup .TXT berhasil diunduh!');
+    }
+
+    function loadLocalVideo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const video = document.getElementById('localVideoPlayer');
+      const emptyState = document.getElementById('videoEmptyState');
+
+      video.src = url;
+      video.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      video.play();
+    }
+  </script>
+</body>
+</html>
